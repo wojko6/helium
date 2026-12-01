@@ -1,3 +1,5 @@
+> **Fork provenance note (2026-12-01):** this repository is a `wojko6/helium` fork. Its November 4, 2026 provenance note is preserved in Git history. This synchronization uses [upstream commit `d7096e2`](https://github.com/imputnet/helium/commit/d7096e2162781af6b3636d8829543b3ba6a40069); the fork-specific README note is the only intentional content difference from that revision. The product overview, download links and development instructions below are inherited from the original project. Check the [upstream project](https://github.com/imputnet/helium) and platform-specific release repositories for current releases; synchronization of source does not establish a successful build, a released browser version or local workstation deployment.
+
 <div align="center">
     <img src="resources/branding/app_icon/raw.png"
         title="Helium" alt="Helium logo" width="120" />
