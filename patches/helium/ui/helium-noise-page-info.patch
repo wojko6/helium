@@ -1,14 +1,14 @@
 --- a/chrome/browser/ui/page_info/chrome_page_info_ui_delegate.cc
 +++ b/chrome/browser/ui/page_info/chrome_page_info_ui_delegate.cc
-@@ -20,6 +20,7 @@
+@@ -19,6 +19,7 @@
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/common/chrome_features.h"
  #include "chrome/common/pref_names.h"
 +#include "chrome/common/webui_url_constants.h"
  #include "components/content_settings/core/common/content_settings_types.h"
- #include "components/content_settings/core/common/features.h"
  #include "components/page_info/core/about_this_site_service.h"
-@@ -200,6 +201,12 @@ void ChromePageInfoUiDelegate::ShowPriva
+ #include "components/page_info/core/features.h"
+@@ -198,6 +199,12 @@ void ChromePageInfoUiDelegate::ShowPriva
    chrome::ShowPrivacySandboxSettings(browser);
  }
  
@@ -35,7 +35,7 @@
    bool IsMultipleTabsOpen() override;
 --- a/components/page_info/page_info.cc
 +++ b/components/page_info/page_info.cc
-@@ -820,6 +820,10 @@ void PageInfo::OnSitePermissionChanged(
+@@ -857,6 +857,10 @@ void PageInfo::OnSitePermissionChanged(
    PresentSitePermissions();
  }
  
@@ -48,7 +48,7 @@
    permissions::ObjectPermissionContextBase* context =
 --- a/components/page_info/page_info.h
 +++ b/components/page_info/page_info.h
-@@ -204,6 +204,10 @@ class PageInfo : private content_setting
+@@ -213,6 +213,10 @@ class PageInfo : private content_setting
                                 std::optional<url::Origin> requesting_origin,
                                 bool is_one_time);
  
@@ -61,7 +61,7 @@
                                   const base::Value& object);
 --- a/components/page_info_strings.grdp
 +++ b/components/page_info_strings.grdp
-@@ -1048,4 +1048,23 @@
+@@ -1063,4 +1063,23 @@
      Your organization has blocked this site because it violates a policy.
    </message>
  
@@ -416,7 +416,7 @@
 +CLOSE
 --- a/chrome/browser/ui/views/page_info/BUILD.gn
 +++ b/chrome/browser/ui/views/page_info/BUILD.gn
-@@ -19,6 +19,7 @@ source_set("page_info") {
+@@ -20,6 +20,7 @@ source_set("page_info") {
      "page_info_merchant_trust_controller.h",
      "page_info_merchant_trust_coordinator.h",
      "page_info_navigation_handler.h",
@@ -424,7 +424,7 @@
      "page_info_permission_content_view.h",
      "page_info_security_content_view.h",
      "page_info_view_factory.h",
-@@ -68,6 +69,7 @@ source_set("impl") {
+@@ -70,6 +71,7 @@ source_set("impl") {
      "page_info_merchant_trust_content_view.cc",
      "page_info_merchant_trust_controller.cc",
      "page_info_merchant_trust_coordinator.cc",
@@ -434,7 +434,7 @@
      "page_info_view_factory.cc",
 --- a/components/vector_icons/BUILD.gn
 +++ b/components/vector_icons/BUILD.gn
-@@ -416,6 +416,8 @@ if (current_toolchain == default_toolcha
+@@ -418,6 +418,8 @@ if (current_toolchain == default_toolcha
        "settings_old.icon",
        "settings_outline_old.icon",
        "shield.icon",
@@ -445,7 +445,7 @@
        "shopping_bag_old.icon",
 --- a/chrome/browser/ui/views/page_info/page_info_view_factory.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_view_factory.cc
-@@ -19,6 +19,7 @@
+@@ -18,6 +18,7 @@
  #include "chrome/browser/ui/views/page_info/page_info_main_view.h"
  #include "chrome/browser/ui/views/page_info/page_info_merchant_trust_content_view.h"
  #include "chrome/browser/ui/views/page_info/page_info_navigation_handler.h"
@@ -453,7 +453,7 @@
  #include "chrome/browser/ui/views/page_info/page_info_permission_content_view.h"
  #include "chrome/browser/ui/views/page_info/page_info_security_content_view.h"
  #include "components/content_settings/core/browser/permission_settings_registry.h"
-@@ -168,6 +169,14 @@ std::unique_ptr<views::View> PageInfoVie
+@@ -177,6 +178,14 @@ std::unique_ptr<views::View> PageInfoVie
        std::make_unique<PageInfoCookiesContentView>(presenter_));
  }
  
@@ -468,7 +468,7 @@
  std::unique_ptr<views::View>
  PageInfoViewFactory::CreateMerchantTrustPageView() {
    return std::make_unique<PageInfoSubpageView>(
-@@ -879,6 +888,12 @@ const ui::ImageModel PageInfoViewFactory
+@@ -895,6 +904,12 @@ const ui::ImageModel PageInfoViewFactory
  }
  
  // static
@@ -483,7 +483,7 @@
    // features::IsRoundedIconsEnabled() ? vector_icons::kArrowRightFlippableIcon
 --- a/chrome/browser/ui/views/page_info/page_info_view_factory.h
 +++ b/chrome/browser/ui/views/page_info/page_info_view_factory.h
-@@ -42,6 +42,7 @@ class PageInfoViewFactory {
+@@ -45,6 +45,7 @@ class PageInfoViewFactory {
      VIEW_ID_PAGE_INFO_BLOCK_THIRD_PARTY_COOKIES_SUBTITLE,
      VIEW_ID_PAGE_INFO_LINK_OR_BUTTON_COOKIE_DIALOG,
      VIEW_ID_PAGE_INFO_LINK_OR_BUTTON_COOKIES_SUBPAGE,
@@ -491,15 +491,15 @@
      VIEW_ID_PAGE_INFO_LINK_OR_BUTTON_PRIVACY_SITE_DATA_SUBPAGE,
      VIEW_ID_PAGE_INFO_COOKIES_DESCRIPTION_LABEL,
      VIEW_ID_PAGE_INFO_LINK_OR_BUTTON_RWS_SETTINGS,
-@@ -74,6 +75,7 @@ class PageInfoViewFactory {
-     VIEW_ID_PAGE_INFO_EXTENDED_SITE_INFO_SECTION,
-     VIEW_ID_PAGE_INFO_COOKIES_SYNC,
-     VIEW_ID_PAGE_INFO_PERMISSION_SUBTITLE_LABEL,
+@@ -82,6 +83,7 @@ class PageInfoViewFactory {
+     VIEW_ID_PAGE_INFO_SUSPICIOUS_SITE_BACK_TO_SAFETY_BUTTON,
+     VIEW_ID_PAGE_INFO_ONE_QWAC_INFORMATION,
+     VIEW_ID_PAGE_INFO_LINK_OR_BUTTON_TWO_QWAC_CERTIFICATE_VIEWER,
 +    VIEW_ID_PAGE_INFO_HELIUM_NOISE_TOGGLE,
    };
  
    // Creates a separator view with padding on top and bottom. Use with flex
-@@ -112,6 +114,9 @@ class PageInfoViewFactory {
+@@ -123,6 +125,9 @@ class PageInfoViewFactory {
    // Returns the icon for the secure connection button.
    static const ui::ImageModel GetConnectionSecureIcon();
  
@@ -509,7 +509,7 @@
    // Returns the icon for a button which opens a subpage within page info.
    static const ui::ImageModel GetOpenSubpageIcon();
  
-@@ -131,6 +136,7 @@ class PageInfoViewFactory {
+@@ -139,6 +144,7 @@ class PageInfoViewFactory {
        ContentSettingsType type,
        content::WebContents* web_contents);
    [[nodiscard]] std::unique_ptr<views::View> CreateCookiesPageView();
@@ -529,7 +529,7 @@
  };
 --- a/chrome/browser/ui/views/page_info/page_info_bubble_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_bubble_view.cc
-@@ -311,6 +311,15 @@ void PageInfoBubbleView::OpenCookiesPage
+@@ -314,6 +314,15 @@ void PageInfoBubbleView::OpenCookiesPage
    AnnouncePageOpened(l10n_util::GetStringUTF16(IDS_PAGE_INFO_COOKIES));
  }
  
@@ -557,7 +557,7 @@
  
 --- a/chrome/browser/ui/views/page_info/page_info_main_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_main_view.cc
-@@ -12,6 +12,7 @@
+@@ -11,6 +11,7 @@
  #include "base/strings/utf_string_conversions.h"
  #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
@@ -573,7 +573,7 @@
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/metadata/metadata_impl_macros.h"
  #include "ui/base/models/image_model.h"
-@@ -167,6 +169,7 @@ PageInfoMainView::PageInfoMainView(
+@@ -171,6 +173,7 @@ PageInfoMainView::PageInfoMainView(
  #endif
  
    security_container_view_ = AddChildView(CreateContainerView());
@@ -581,8 +581,8 @@
  
    permissions_view_ = AddChildView(std::make_unique<views::View>());
    permissions_view_->SetLayoutManager(std::make_unique<views::FlexLayout>())
-@@ -254,6 +257,39 @@ void PageInfoMainView::SetCookieInfo(con
-       views::style::STYLE_BODY_4, kColorPageInfoSubtitleForeground);
+@@ -292,6 +295,39 @@ void PageInfoMainView::OnSeeExtensionsCl
+   }
  }
  
 +void PageInfoMainView::MaybeAddNoiseButton() {
@@ -621,30 +621,18 @@
  void PageInfoMainView::SetPermissionInfo(
      const PermissionInfoList& permission_info_list,
      ChosenObjectInfoList chosen_object_info_list) {
-@@ -643,6 +679,11 @@ gfx::Size PageInfoMainView::CalculatePre
-     width =
-         std::max(width, security_container_view_->GetPreferredSize().width());
-   }
-+
-+  if (noise_container_view_) {
-+    width =
-+        std::max(width, noise_container_view_->GetPreferredSize().width());
-+  }
-   return gfx::Size(width,
-                    GetLayoutManager()->GetPreferredHeightForWidth(this, width));
- }
 --- a/chrome/browser/ui/views/page_info/page_info_main_view.h
 +++ b/chrome/browser/ui/views/page_info/page_info_main_view.h
-@@ -128,6 +128,8 @@ class PageInfoMainView : public views::V
-   // the label depending on the number of visible permissions.
-   void UpdateResetButton(const PermissionInfoList& permission_info_list);
+@@ -138,6 +138,8 @@ class PageInfoMainView : public views::V
+   // Handles clicks on the "Extensions" button in the site settings section.
+   void OnSeeExtensionsClicked();
  
 +  void MaybeAddNoiseButton();
 +
    void OnMerchantTrustDataFetched(
        const GURL& url,
        std::optional<page_info::MerchantData> merchant_data);
-@@ -220,6 +222,8 @@ class PageInfoMainView : public views::V
+@@ -236,6 +238,8 @@ class PageInfoMainView : public views::V
  
    raw_ptr<views::View> security_container_view_ = nullptr;
  

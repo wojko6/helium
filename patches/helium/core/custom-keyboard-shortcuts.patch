@@ -1,6 +1,6 @@
 --- a/chrome/browser/browser_features.cc
 +++ b/chrome/browser/browser_features.cc
-@@ -62,6 +62,10 @@ BASE_FEATURE(kCertVerificationNetworkTim
+@@ -63,6 +63,10 @@ BASE_FEATURE(kCertVerificationNetworkTim
  BASE_FEATURE(kClearUserDataUponProfileDestruction,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -104,7 +104,7 @@
 +#endif  // CHROME_BROWSER_UI_BROWSER_SHORTCUTS_BROWSER_SHORTCUT_METADATA_H_
 --- /dev/null
 +++ b/chrome/browser/ui/browser_shortcuts/browser_shortcut_metadata.cc
-@@ -0,0 +1,352 @@
+@@ -0,0 +1,353 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
@@ -120,7 +120,6 @@
 +#include "build/build_config.h"
 +#include "chrome/app/chrome_command_ids.h"
 +#include "chrome/browser/ui/helium/helium_layout_state_controller.h"
-+#include "chrome/browser/ui/tabs/features.h"
 +#include "chrome/common/pref_names.h"
 +#include "chrome/grit/generated_resources.h"
 +#include "components/prefs/pref_service.h"
@@ -131,8 +130,7 @@
 +namespace {
 +
 +bool ShouldUseVerticalCollapseLabel(const PrefService* prefs) {
-+  return prefs && tabs::IsVerticalTabsFeatureEnabled() &&
-+         prefs->GetBoolean(prefs::kVerticalCollapseShortcut) &&
++  return prefs && prefs->GetBoolean(prefs::kVerticalCollapseShortcut) &&
 +         prefs->GetInteger(prefs::kHeliumLayout) ==
 +             std::to_underlying(HeliumLayoutType::kVertical);
 +}
@@ -357,6 +355,8 @@
 +      return Label(IDS_SHORTCUT_COMMAND_SHOW_APP_MENU);
 +    case IDC_TOGGLE_ZEN_MODE_TOP_CHROME_PIN:
 +      return Label(IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE_TOP_CHROME_PIN);
++    case IDC_TOGGLE_ZEN_MODE:
++      return Label(IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE);
 +    case IDC_CARET_BROWSING_TOGGLE:
 +      return Label(IDS_SETTINGS_ENABLE_CARET_BROWSING_TITLE);
 +    case IDC_CLEAR_BROWSING_DATA:
@@ -448,6 +448,7 @@
 +  commands.push_back(IDC_BROWSER_LAYOUT_CLASSIC);
 +  commands.push_back(IDC_BROWSER_LAYOUT_COMPACT);
 +  commands.push_back(IDC_BROWSER_LAYOUT_VERTICAL);
++  commands.push_back(IDC_TOGGLE_ZEN_MODE);
 +  commands.push_back(IDC_OPTIONS);
 +  return commands;
 +}
@@ -1642,39 +1643,11 @@
 +}  // namespace browser_shortcuts
 +
 +#endif  // CHROME_BROWSER_UI_BROWSER_SHORTCUTS_BROWSER_SHORTCUT_SERVICE_FACTORY_H_
---- a/chrome/browser/ui/BUILD.gn
-+++ b/chrome/browser/ui/BUILD.gn
-@@ -1270,6 +1270,16 @@ static_library("ui") {
-       # that //chrome/browser:browser has no remaining sources. It registers
-       # WebUI interface binders for desktop, which need this target's headers.
-       "//chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc",
-+      "browser_shortcuts/browser_shortcut_metadata.cc",
-+      "browser_shortcuts/browser_shortcut_metadata.h",
-+      "browser_shortcuts/browser_shortcut_prefs.cc",
-+      "browser_shortcuts/browser_shortcut_prefs.h",
-+      "browser_shortcuts/browser_shortcut_serialization.cc",
-+      "browser_shortcuts/browser_shortcut_serialization.h",
-+      "browser_shortcuts/browser_shortcut_service.cc",
-+      "browser_shortcuts/browser_shortcut_service.h",
-+      "browser_shortcuts/browser_shortcut_service_factory.cc",
-+      "browser_shortcuts/browser_shortcut_service_factory.h",
-       "browser.cc",
-       "browser.h",
-       "browser_command_controller.cc",
-@@ -2354,6 +2364,8 @@ static_library("ui") {
-       "browser_commands_mac.mm",
-       "browser_mac.cc",
-       "browser_mac.h",
-+      "browser_shortcuts/browser_shortcut_platform_mac.h",
-+      "browser_shortcuts/browser_shortcut_platform_mac.mm",
-       "fullscreen_util_mac.cc",
-       "fullscreen_util_mac.h",
-       "views/certificate_viewer_mac_views.mm",
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -1914,6 +1914,114 @@ are declared in tools/grit/grit_args.gni
-       <message name="IDS_CHROME_WHATS_NEW" desc="The text label of the Help menu item which takes the user to the Chrome What's New page.">
-         What's New
+@@ -1904,6 +1904,117 @@ are declared in tools/grit/grit_args.gni
+       <message name="IDS_IMPORT_SETTINGS_MENU_LABEL" desc="The app menu label to import bookmarks and settings.">
+         Import bookmarks and settings...
        </message>
 +      <message name="IDS_SHORTCUT_COMMAND_SELECT_NEXT_TAB" desc="Command name shown on the Settings shortcuts page for selecting the next tab.">
 +        Next tab
@@ -1775,6 +1748,9 @@
 +      <message name="IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE_TOP_CHROME_PIN" desc="Command name shown on the Settings shortcuts page for pinning or unpinning the top toolbar in zen mode.">
 +        Pin top toolbar
 +      </message>
++      <message name="IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE" desc="Command name shown on the Settings shortcuts page for turning frameless mode on or off.">
++        Toggle frameless mode
++      </message>
 +      <message name="IDS_SHORTCUT_COMMAND_TOGGLE_DEV_TOOLS" desc="Command name shown on the Settings shortcuts page for toggling Developer Tools.">
 +        Toggle developer tools
 +      </message>
@@ -1785,8 +1761,8 @@
 +        Mute or unmute site
 +      </message>
        <if expr="not use_titlecase">
-         <message name="IDS_IMPORT_SETTINGS_MENU_LABEL" desc="In sentence case: The app menu label to import bookmarks and settings.">
-           Import bookmarks and settings...
+ 
+         <message name="IDS_PROFILING_ENABLED" desc="The toggle to turn profiling on / off">
 --- a/ui/strings/ui_strings.grd
 +++ b/ui/strings/ui_strings.grd
 @@ -761,6 +761,12 @@ need to be translated for each locale.--
@@ -1804,15 +1780,15 @@
        </message>
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -87,6 +87,7 @@
- #include "chrome/browser/themes/theme_service.h"
+@@ -88,6 +88,7 @@
  #include "chrome/browser/tips/core/tips_prefs.h"
  #include "chrome/browser/tracing/chrome_tracing_delegate.h"
+ #include "chrome/browser/ttc/core/prefs.h"
 +#include "chrome/browser/ui/browser_shortcuts/browser_shortcut_prefs.h"
  #include "chrome/browser/ui/browser_ui_prefs.h"
  #include "chrome/browser/ui/network_profile_bubble.h"
  #include "chrome/browser/ui/performance_controls/performance_controls_metrics.h"
-@@ -1839,6 +1840,7 @@ void RegisterProfilePrefs(user_prefs::Pr
+@@ -2138,6 +2139,7 @@ void RegisterProfilePrefs(user_prefs::Pr
    PushMessagingUnsubscribedEntry::RegisterProfilePrefs(registry);
    QuietNotificationPermissionUiState::RegisterProfilePrefs(registry);
    regional_capabilities::prefs::RegisterProfilePrefs(registry);
@@ -1822,18 +1798,18 @@
    RegisterGeminiSettingsPrefs(registry);
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -660,6 +660,7 @@
+@@ -651,6 +651,7 @@
+ 
  #if defined(TOOLKIT_VIEWS)
- #include "chrome/browser/bookmarks/bookmark_expanded_state_tracker_factory.h"
  #include "chrome/browser/bookmarks/bookmark_merged_surface_service_factory.h"
 +#include "chrome/browser/ui/browser_shortcuts/browser_shortcut_service_factory.h"
  #endif
  
  #if BUILDFLAG(USE_NSS_CERTS)
-@@ -852,6 +853,9 @@ void ChromeBrowserMainExtraPartsProfiles
+@@ -844,6 +845,9 @@ void ChromeBrowserMainExtraPartsProfiles
+ #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
    browser_switcher::BrowserSwitcherServiceFactory::GetInstance();
  #endif
-   browser_sync::UserEventServiceFactory::GetInstance();
 +#if defined(TOOLKIT_VIEWS)
 +  browser_shortcuts::BrowserShortcutServiceFactory::GetInstance();
 +#endif
@@ -2222,3 +2198,125 @@
 +GetShortcutSettingsAcceleratorsNotPresentInMainMenu();
 +
  #endif  // CHROME_BROWSER_GLOBAL_KEYBOARD_SHORTCUTS_MAC_H_
+--- a/chrome/browser/prefs/BUILD.gn
++++ b/chrome/browser/prefs/BUILD.gn
+@@ -402,6 +402,7 @@ source_set("impl") {
+       "//chrome/browser/search_engines",
+       "//chrome/browser/sharing_hub",
+       "//chrome/browser/speech",
++      "//chrome/browser/ui/browser_shortcuts",
+       "//chrome/browser/ui/commerce",
+       "//chrome/browser/ui/omnibox/omnibox_everywhere:prefs",
+       "//chrome/browser/ui/performance_controls",
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -975,6 +975,7 @@ source_set("profiles_extra_parts_impl")
+       "//chrome/browser/search_engine_choice",
+       "//chrome/browser/sharing_hub",
+       "//chrome/browser/ui:browser_manager_service",
++      "//chrome/browser/ui/browser_shortcuts",
+       "//chrome/browser/ui/desktop_to_mobile_promos:service",
+       "//chrome/browser/ui/global_error",
+       "//chrome/browser/ui/global_media_controls",
+--- /dev/null
++++ b/chrome/browser/ui/browser_shortcuts/BUILD.gn
+@@ -0,0 +1,52 @@
++# Copyright 2026 The Helium Authors
++# You can use, redistribute, and/or modify this source code under
++# the terms of the GPL-3.0 license that can be found in the LICENSE file.
++
++assert(!is_android)
++
++source_set("browser_shortcuts") {
++  sources = [
++    "browser_shortcut_metadata.cc",
++    "browser_shortcut_metadata.h",
++    "browser_shortcut_prefs.cc",
++    "browser_shortcut_prefs.h",
++    "browser_shortcut_serialization.cc",
++    "browser_shortcut_serialization.h",
++    "browser_shortcut_service.cc",
++    "browser_shortcut_service.h",
++    "browser_shortcut_service_factory.cc",
++    "browser_shortcut_service_factory.h",
++  ]
++
++  public_deps = [
++    "//base",
++    "//chrome/browser/profiles:profile",
++    "//components/keyed_service/core",
++    "//components/prefs",
++    "//ui/base",
++  ]
++
++  deps = [
++    "//chrome/app:command_ids",
++    "//chrome/app:generated_resources",
++    "//chrome/browser/ui:accelerator_table",
++    "//chrome/common:constants",
++    "//ui/events:event_constants",
++    "//ui/events:events_base",
++    "//ui/gfx",
++    "//ui/strings",
++  ]
++
++  if (is_mac) {
++    sources += [
++      "browser_shortcut_platform_mac.h",
++      "browser_shortcut_platform_mac.mm",
++    ]
++
++    deps += [
++      "//chrome/browser:global_keyboard_shortcuts_mac",
++      "//chrome/browser/ui/cocoa:accelerators_cocoa",
++      "//ui/events",
++    ]
++  }
++}
+--- a/chrome/browser/ui/cocoa/BUILD.gn
++++ b/chrome/browser/ui/cocoa/BUILD.gn
+@@ -6,9 +6,23 @@ import("//chrome/browser/buildflags.gni"
+ 
+ assert(is_mac)
+ 
++source_set("accelerators_cocoa") {
++  public = [ "accelerators_cocoa.h" ]
++  sources = [ "accelerators_cocoa.mm" ]
++  public_deps = [ "//ui/base" ]
++  deps = [
++    "//base",
++    "//base:i18n",
++    "//build:branding_buildflags",
++    "//chrome/app:command_ids",
++    "//printing/buildflags",
++    "//ui/events",
++    "//ui/events:events_base",
++  ]
++}
++
+ source_set("cocoa") {
+   public = [
+-    "accelerators_cocoa.h",
+     "applescript/apple_event_util.h",
+     "applescript/bookmark_folder_applescript.h",
+     "applescript/bookmark_item_applescript.h",
+@@ -56,7 +70,6 @@ source_set("cocoa") {
+ 
+   sources = [
+     "accelerator_utils_cocoa.mm",
+-    "accelerators_cocoa.mm",
+     "applescript/apple_event_util.mm",
+     "applescript/bookmark_folder_applescript.mm",
+     "applescript/bookmark_item_applescript.mm",
+@@ -117,7 +130,10 @@ source_set("cocoa") {
+     "window_size_autosaver.mm",
+   ]
+ 
+-  public_deps = [ "//chrome/browser/ui:browser_live_tab_context" ]
++  public_deps = [
++    ":accelerators_cocoa",
++    "//chrome/browser/ui:browser_live_tab_context",
++  ]
+ 
+   deps = [
+     "//chrome/app:command_ids",

@@ -1,6 +1,6 @@
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -13863,11 +13863,632 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -14486,11 +14486,676 @@ const FeatureEntry kFeatureEntries[] = {
      // AboutFlagsHistogramTest unit test to verify this process).
  };
  
@@ -10,7 +10,6 @@
 +  "omnibox-toolbelt",
 +  "webui-omnibox-popup",
 +  "top-chrome-touch-ui",
-+  "vertical-tabs-expand-on-hover",
 +  "first-run-desktop-refresh",
 +  "first-run-desktop-choice-screen-refresh",
 +  "first-run-desktop-revamp",
@@ -23,12 +22,19 @@
 +  "webium",
 +  "android-vertical-tabs",
 +  "android-fre-layout-update",
++  "enable-webui-browser-virtual-focus",
 +
-+  // Misc features not relevant to Helium
++  // Misc experiments not relevant to Helium
 +  "extensions-menu-access-control",
 +  "extensions-collapse-main-menu",
 +  "menu-simplification",
 +  "desktop-glow-up",
++  "app-menu-glow-up",
++  "toolbar-glow-up",
++  "rounded-icons",
++  "webui-rounded-icons",
++  "tab-group-color-refresh",
++  "webui-refresh-2026",
 +  "glass-frame",
 +  "search-settings-update",
 +  "android-desktop-bookmark-popup",
@@ -51,9 +57,12 @@
 +  "toolbar-progress-bar-refactor",
 +  "universal-keyboard-handling",
 +  "webui-android-theming",
++  "universal-opt-out",
++  "universal-opt-out-settings",
++  "page-actions-elevated-toolbar",
++  "startup-launch-infobar",
 +
 +  // NTP
-+  "omnibox-mia-zps",
 +  "ntp-searchbox-voice-search-coherence",
 +  "omnibox-num-ntp-zps-recent-searches",
 +  "omnibox-num-ntp-zps-trending-searches",
@@ -70,7 +79,6 @@
 +  "ntp-customize-chrome-auto-open",
 +  "ntp-feature-optimization-module-removal",
 +  "ntp-feature-optimization-shortcuts-removal",
-+  "ntp-feature-optimization-dismiss-modules-removal",
 +  "ntp-drive-module",
 +  "ntp-drive-module-segmentation",
 +  "ntp-alpha-background-collections",
@@ -83,6 +91,7 @@
 +  "ntp-wallpaper-search-button",
 +  "ntp-wallpaper-search-button-animation",
 +  "ntp-shortcuts-redesign",
++  "ntp-shortcuts-reorder",
 +  "use-webui-ntp-android",
 +  "ntp-mvc-refactor",
 +  "enable-realbox-virtual-focus",
@@ -98,7 +107,6 @@
 +  "new-tab-page-customization-v2",
 +  "ntp-dummy-modules",
 +  "ntp-starter-chip",
-+  "popular-sites-us-refresh",
 +  "prefetch-new-tab-page-trigger",
 +  "wallpaper-search-settings-visibility",
 +  "customize-chrome-side-panel-extensions-card",
@@ -114,7 +122,6 @@
 +
 +  // Google Account & Sync & Synced profiles
 +  "use-sync-sandbox",
-+  "collaboration-shared-tab-group-account-data",
 +  "enable-cross-device-pref-tracker",
 +  "enable-cross-device-theme-tracker",
 +  "pdf-save-to-drive",
@@ -122,19 +129,7 @@
 +  "profile-creation-decline-signin-cta-experiment",
 +  "migrate-syncing-user-to-signed-in",
 +  "undo-migration-of-syncing-user-to-signed-in",
-+  "profile-signals-reporting-enabled",
-+  "enable-oauth-multilogin-standard-cookies-binding",
-+  "enable-oauth-multilogin-youtube-cookies-binding",
-+  "enable-cookie-binding-cookie-upgrade",
-+  "enable-chrome-refresh-token-binding",
-+  "enable-chrome-refresh-token-binding-upgrade",
-+  "enable-bound-session-credentials",
-+  "enable-bound-session-credentials-software-keys-for-manual-testing",
 +  "history-sync-alternative-illustration",
-+  "enable-standard-device-bound-session-credentials",
-+  "enable-standard-device-bound-session-credentials-federated-sessions",
-+  "enable-standard-device-bound-session-google",
-+  "disable-u18-feedback-desktop",
 +  "collaboration-entreprise-v2",
 +  "send-tab-to-self-enhanced-handoff",
 +  "collaboration-messaging",
@@ -143,10 +138,8 @@
 +  "sync-wallet-flight-reservations",
 +  "sync-wallet-vehicle-registrations",
 +  "uno-phase-2-follow-up",
-+  "replace-sync-promos-with-signin-promos-new-signin",
 +  "support-forced-signin-policy",
 +  "make-identity-manager-source-of-accounts",
-+  "enable-seamless-signin",
 +  "cross-device-signin",
 +  "cross-device-signin-from-desktop",
 +  "enable-activityless-signin-all-entry-point",
@@ -154,7 +147,6 @@
 +  "new-tab-page-customization-theme-sync",
 +  "sync-search-engines-android-lff",
 +  "profile-disc-on-all-pages",
-+  "pwa-restore-backend",
 +  "pwa-restore-ui",
 +  "enable-web-signin-loading-dialog",
 +  "force-enable-web-signin-loading-dialog",
@@ -170,7 +162,6 @@
 +  "linked-accounts",
 +  "magichrome-passkey-signin",
 +  "android-device-signals-disclaimer",
-+  "enforce-management-disclaimer",
 +  "make-identity-manager-source-of-accounts-part2",
 +  "xplat-synced-setup-themes",
 +  "sync-restore-on-startup-pref",
@@ -178,36 +169,45 @@
 +  "send-tab-to-self-gesture",
 +  "account-picker-dialog",
 +  "open-system-account-settings-directly",
-+  "enable-device-bound-sessions-dse-prewarmer",
 +  "try-initialize-policy-service-for-signed-in-user-in-new-entry-points",
++  "enable-account-preview-preferred-account-followup",
++  "enterprise-signin-dialogs-refresh",
++  "send-tab-to-self-no-target-device-qr-code",
++  "enable-account-preview-switching-account",
++  "ai-subscription-avatar-ring-followup",
++  "tabs-from-other-devices-enhancement",
++  "cross-device-signin-from-desktop-followup",
++  "reauth-skip-identifier-page",
++  "browsing-history-filter-by-device",
 +
 +  // Gemini Nano / Other Google models
 +  "prompt-api",
 +  "prompt-api-multimodal-input",
 +  "prompt-api-sampling-mode",
++  "prompt-api-tool-use",
 +  "writer-api",
 +  "rewriter-api",
 +  "proofreader-api",
-+  "classifier-api",
 +  "gemma4-for-built-in-ai",
 +  "omnibox-on-device-head-suggestions",
 +  "omnibox-on-device-head-suggestions-incognito",
 +  "omnibox-on-device-tail-suggestions",
 +  "on-device-category-classifier",
-+  "on-device-model-litert-lm-backend",
-+  "on-device-model-speculative-decoding",
++  "web-speech-on-device-small-expert-model",
 +  "gemini-antiscam-protections-metrics-only",
 +  "summarizer-api",
 +  "summarizer-api-performance-preference",
 +  "semantic-embedder-api",
-+  "devtools-webmcp-support",
 +  "enable-webmcp-testing",
 +  "annotated-page-content-extraction",
 +  "page-content-cache",
++  "main-node-annotations",
++  "enable-ax-tree-fixing",
++  "built-in-ai-mtp",
++  "decisions-api",
 +
 +  // AI Mode
 +  "aim-server-eligibility",
-+  "hide-aim-omnibox-entrypoint-on-user-input",
 +  "omnibox-allow-ai-mode-matches",
 +  "enable-lens-search-aim-m3",
 +  "ntp-composebox",
@@ -225,13 +225,8 @@
 +  "aim-server-eligibility-include-client-locale",
 +  "aim-use-pec-api",
 +  "webui-omnibox-aim-popup-disable-animation",
-+  "android-desktop-aim-gate",
 +  "omnibox-aim-suppress-verbatim-match",
-+  "omnibox-ai-mode-space-does-not-activate",
 +  "omnibox-dynamic-aim-submit",
-+  "webui-omnibox-hide-aim-url",
-+  "omnibox-dynamic-ai-mode-button",
-+  "ntp-realbox-dynamic-ai-mode-button",
 +  "omnibox-loom",
 +  "aim-3p-entrypoint",
 +  "aim-eligibility-component-extension",
@@ -245,6 +240,16 @@
 +  "searchbox-embedded-permission",
 +  "omnibox-multimodal-input",
 +  "omnibox-fusebox-async-inflation",
++  "composebox-rich-image-suggestions-omnibox",
++  "composebox-rich-image-suggestions-realbox",
++  "composebox-persistent-aim-button-omnibox",
++  "composebox-persistent-aim-button-realbox",
++  "composebox-persistent-aim-button-with-x",
++  "composebox-realbox-outside-click",
++  "enable-omnibox-everywhere-virtual-focus",
++  "composebox-personalized-hint-text",
++  "omnibox-everywhere-screenshot-new-window",
++  "context-menu-animation-limiting",
 +
 +  // Contextual AI stuff (AI Mode entrypoints?)
 +  "api-contextual-tasks-private",
@@ -254,6 +259,7 @@
 +  "omnibox-contextual-suggestions",
 +  "contextual-cueing",
 +  "contextual-cueing-v2",
++  "contextual-cueing-v2-multi-source",
 +  "contextual-suggestion-ui-improvements",
 +  "iph-desktop-realbox-contextual-search",
 +  "contextual-tasks-context",
@@ -263,6 +269,7 @@
 +  "contextual-tasks-back-button-expands-side-panel",
 +  "contextual-tasks-cookie-prefetch",
 +  "contextual-tasks-ephemeral-branded-entry-point",
++  "contextual-tasks-ephemeral-pinning-visible-when-permanently-pinned",
 +  "contextual-tasks-private-api-no-animation",
 +  "contextual-tasks-rearchitecture",
 +  "contextual-tasks-side-panel-rearchitecture",
@@ -278,13 +285,28 @@
 +  "contextual-tasks-side-panel",
 +  "multistep-filter",
 +  "omnibox-hide-contextual-group-headers",
-+  "related-searches-all-language",
-+  "related-searches-switch",
 +  "extract-related-searches-from-prefetched-zps-response",
++  "contextual-tasks-clobber-active-tab",
++  "contextual-tasks-updated-entry-points",
++  "contextual-tasks-ephemeral-button-context-menu",
++  "contextual-tasks-context-multi-turn-tab-relevance",
++  "contextual-search-contextual-cues-handle-edu",
++  "contextual-search-contextual-cues-handle-shopping",
++  "contextual-tasks-ephemeral-pin-button-refactor",
++  "contextual-tasks-ephemeral-button-auto-dismiss",
++  "contextual-tasks-unify-pin-button-logos",
++  "contextual-tasks-pinning-string-variants",
++  "contextual-tasks-side-panel-default-right",
++  "contextual-tasks-tab-based-suggestions",
++  "contextual-tasks-single-tab-menu-item",
++  "contextual-tasks-side-panel-tab-state",
++  "enable-contextual-tasks-pin-button-on-srp",
++  "contextual-tasks-pinning-v2",
++  "contextual-tasks-pinned-button-active-indicator",
++  "aba-search-journeys",
 +
 +  // Shopping stuff
 +  "shopping-list",
-+  "shopping-alternate-server",
 +  "price-tracking-subscription-service-locale-key",
 +  "discount-on-navigation",
 +  "discount-autofill",
@@ -292,18 +314,15 @@
 +  "in-stock-notification",
 +
 +  // History
-+  "history-embeddings",
-+  "history-embeddings-answers",
 +  "browsing-history-similar-visits-grouping",
-+  "history-journeys",
 +
 +  // Optimization Guide
 +  "optimization-guide-debug-logs",
-+  "optimization-guide-on-device-model",
 +  "optimization-guide-enable-dogfood-logging",
 +
 +  // Google Lens
 +  "enable-lens-overlay",
++  "enable-lens-overlay-virtual-focus",
 +  "enable-lens-standalone",
 +  "enable-lens-overlay-android",
 +  "enable-lens-overlay-image-context-menu-actions",
@@ -326,12 +345,12 @@
 +  "lens-overlay-non-blocking-privacy-notice",
 +  "lens-overlay-non-blocking-privacy-notice-for-image-search",
 +  "enable-lens-side-panel-unification",
-+  "lens-enable-raw-file-media-types",
-+  "lens-enable-urls-in-composeboxes",
++  "lens-composebox-identity-delegation",
 +  "lens-bypass-compression-for-c2pa",
++  "lens-use-separate-request-id-for-viewport-images",
++  "lens-send-drive-tab-urls-in-composeboxes",
 +
 +  // User education
-+  "ntp-middle-slot-promo-dismissal",
 +  "group-promo-prototype",
 +  "group-promo-prototype-cpa",
 +  "replace-sync-promos-with-sign-in-promos-desktop",
@@ -347,35 +366,35 @@
 +  "mobile-promo-on-desktop-with-reminder-wave-1",
 +  "mobile-promo-on-desktop-with-qr-code-wave-2",
 +  "mobile-promo-on-desktop-with-reminder-wave-2",
-+  "signin-promo-on-avatar-pill",
 +  "mobile-ntp-promo-on-desktop",
 +  "force-startup-signin-promo",
 +  "clank-default-browser-promo-role-manager",
 +  "clank-default-browser-promo2",
 +  "default-browser-promo-entry-point",
 +  "default-browser-promo-fre",
++  "default-browser-changed-os-notification",
++  "default-browser-prompt-surfaces",
++  "default-browser-sticky-modal",
 +
 +  // GLIC/AI
 +  "glic",
++  "browser-actuator",
++  "enable-browser-actuator-for-glic-experimental-triggering",
++  "glic-background-actuation",
++  "glic-background-triggering",
++  "geic-enabled",
 +  "glic-android-side-panel",
-+  "glic-z-order-changes",
 +  "glic-actor",
 +  "glic-pre-warming",
-+  "browsing-history-actor-integration-M3",
 +  "glic-disable-actor-safety-checks",
-+  "glic-selection-prompt",
 +  "glic-guest-url-presets",
 +  "glic-default-tab-context-setting",
 +  "glic-share-image",
-+  "glic-live-mode-only-glow",
 +  "glic-toolbar-height-side-panel",
 +  "glic-daisy-chain-new-tabs",
-+  "glic-chrome-status-icon",
 +  "glic-capture-region",
-+  "glic-button-pressed-state",
-+  "glic-bind-pinned-unbound-tab",
-+  "glic-default-to-last-active-conversation",
-+  "glic-contextual-cue-bubble",
++  "glic-contextual-cue-v2-active-user-backoff",
++  "glic-message-first-fre-for-contextual-cue",
 +  "glic-print-menu-item",
 +  "glic-actor-cursor",
 +  "glic-actor-autofill",
@@ -391,21 +410,16 @@
 +  "sync-ai-threads",
 +  "organizer-panel",
 +  "skills",
-+  "glic-experimental-triggering",
-+  "glic-experimental-triggering-suppress-done-notification",
 +  "glic-experimental-triggering-screenshot",
 +  "glic-actor-script-tools",
 +  "glic-horizontal-tab-toolbar-button",
 +  "glic-pdf-summarize",
 +  "glic-os-icon-variant",
-+  "glic-gemini-enterprise-settings-override",
-+  "glic-gemini-enterprise-settings-enabled",
 +  "glic-toolbar-button-location",
 +  "glic-contextual-cueing-v2-auto-submit",
 +  "glic-hotkey-local-scope",
 +  "glic-actor-autofill-pre-click",
 +  "enterprise-published-skills-policy-enabled",
-+  "glic-gemini-enterprise-consent-enabled",
 +  "glic-opt-in-dialog-a11y-fix",
 +  "glic-settings-a11y-context-fix",
 +  "glic-spark-settings-accessible-labels",
@@ -416,12 +430,39 @@
 +  "glic-zero-state-suggestions",
 +  "glic-handoff-button-hide-when-modal-ui-shown",
 +  "glic-caa-guest-error",
-+  "ai-overlay-dialog",
++  "ai-overlay-disable-navigation-context",
 +  "password-change-with-glic",
 +  "critical-action-history",
 +  "chrome-finds",
 +  "enable-extension-ai-data-collection",
 +  "on-demand-background-tab-context-capture",
++  "remote-actor-credential-sharing",
++  "browser-actuator-internals",
++  "glic-experimental-triggering-os-notification",
++  "glic-actor-localhost-is-sensitive",
++  "glic-no-webview",
++  "glic-experimental-triggering",
++  "glic-experimental-triggering-script-tools",
++  "geic-fre",
++  "geic-guest-url",
++  "glic-actor-incremental-typing",
++  "actor-login-observation-start-delay",
++  "actor-script-tool-delay-observation",
++  "actor-page-stability",
++  "actor-type-tool-observation-start-delay",
++  "glic-chrome-status-icon-win",
++  "glic-disable-hfcr",
++  "glic-contextual-cues-handle-edu",
++  "glic-contextual-cues-handle-shopping",
++  "glic-message-first-fre",
++  "glic-reuse-cookies",
++  "glic-ssr",
++  "glic-show-not-tell-tutorials",
++  "skills-and-extensions-app-menu",
++  "organizer-panel-foreign-tabs",
++  "browsing-history-filter-by-actor",
++  "ttc",
++  "ttc-fre",
 +
 +  // Live captions
 +  "enable-headless-live-caption",
@@ -433,9 +474,10 @@
 +  "enable-debug-for-store-billing",
 +  "wallet-api-private-passes-enabled",
 +  "disable-facilitated-payments-merchant-allowlist",
++  "payment-request-reject-too-small-windows",
++  "enable-desktop-qr-code-detection",
 +
 +  // Safety Hub
-+  "safety-hub-disruptive-notification-revocation",
 +  "safety-hub-unused-permission-revocation-for-all-surfaces",
 +  "safety-hub-weak-reused-passwords",
 +  "safety-hub-local-passwords-module",
@@ -443,14 +485,12 @@
 +  "safety-fre-promo",
 +
 +  // Safe Browsing
-+  "safe-browsing-scam-detection-keyboard-lock-trigger-android",
 +  "safe-browsing-sync-checker-check-allowlist",
 +  "global-cache-list-for-gating-notification-protections",
 +  "auto-revoke-suspicious-notification",
 +  "report-notification-content-detection-data",
-+  "report-unsafe-site",
 +  "show-warnings-for-suspicious-notifications",
-+  "client-side-detection-server-model-for-scam-detection-android",
++  "client-side-detection-server-model-for-scam-detection-desktop",
 +  "malicious-apk-download-check",
 +  "bundled-security-settings",
 +  "bundled-security-settings-secure-dns-v2",
@@ -461,32 +501,31 @@
 +  "safe-browsing-local-lists-use-sbv5",
 +
 +  // Password Manager
-+  "password-form-grouped-affiliations",
 +  "three-button-password-save-dialog",
 +  "apply-clientside-model-predictions-for-password-types",
 +  "pwm-show-suggestions-on-autofocus",
 +  "password-save-in-context-error-resolution",
 +  "password-save-update-dropdown-menu-experiment",
++  "passkey-unlock-error-ui",
++  "password-sign-in-in-context-error-resolution",
++  "password-compromise-warning-in-details-card",
 +
 +  // Reading Mode
-+  "read-anything-docs-integration",
-+  "read-anything-docs-load-more-button",
 +  "read-anything-with-readability-enabled",
 +  "read-anything-omnibox-chip",
 +  "read-anything-line-focus",
-+  "read-anything-readability-select-text",
 +  "read-anything-improved-ui",
 +  "read-anything-read-aloud-phrase-highlighting-v2",
 +  "read-anything-distiller-refactor",
 +  "read-anything-read-aloud-experimental-playback-ui",
++  "read-anything-send-feedback",
 +
 +  // Misc Google experiments
 +  "happiness-tracking-surveys-for-desktop-demo",
 +  "permissions-ai-v4",
++  "image-descriptions-alternative-routing",
 +  "user-value-default-browser-strings",
-+  "invalidate-search-engine-choice-on-device-restore-detection",
 +  "variations-seed-corpus",
-+  "related-website-sets-permission-grants",
 +  "data-sharing",
 +  "data-sharing-join-only",
 +  "data-sharing-non-production-environment",
@@ -507,31 +546,33 @@
 +  "omnibox-num-srp-zps-recent-searches",
 +  "omnibox-num-srp-zps-related-searches",
 +  "cws-promotion-banner-flag",
-+  "enable-force-download-to-onedrive",
 +  "extension-telemetry-enterprise-short-reporting-interval",
 +  "enable-content-analysis-clipboard-copy",
 +  "enable-cancel-upload-on-content-analysis",
-+  "enable-download-enterprise-scan",
 +  "composebox-drive-context-menu-option",
 +  "ntp-animated-doodles",
 +  "ntp-doodle-murals",
 +  "email-verification-protocol",
 +  "test-third-party-cookie-phaseout",
-+  "mac-enable-okta-sso",
 +  "saas-usage-reporting",
++  "enterprise-tab-title-reporting",
++  "browser-launch-metadata-reporting",
 +  "energy-effect",
 +  "energy-effect-animation",
 +  "omnibox-cross-device-tab-zero-suggest",
 +  "translate-open-settings",
-+  "context-menu-tool-tips",
 +  "tab-favicon-chips-to-coins",
 +  "collect-accessibility-heuristic-in-canvas-ukm",
 +  "dictation",
 +  "enable-segmentation-internals-survey",
-+  "populate-dom-node-id-in-focused-node-details",
 +  "cast-mirroring-native-nv12",
 +  "enable-global-privacy-control",
 +  "cws-review-prompting-native-ui",
++  "omnibox-enterprise-search-aggregator",
++  "enable-extension-install-policy-fetching",
++  "enable-translate-pdf",
++  "feedback-disabled-dialog",
++  "mac-enable-ping-sso",
 +
 +  // Autofill
 +  "autofill-ambient-autofill",
@@ -541,31 +582,23 @@
 +  "enable-show-autofill-signatures",
 +  "enable-autofill-credit-card-upload",
 +  "fedcm-autofill",
-+  "autofill-enable-prefetching-risk-data-for-retrieval",
 +  "autofill-enable-fpan-risk-based-authentication",
 +  "autofill-enable-vcn-3ds-authentication",
 +  "autofill-enable-buy-now-pay-later",
 +  "autofill-enable-buy-now-pay-later-syncing",
 +  "autofill-enable-cvc-storage-and-filling-standalone-form-enhancement",
-+  "autofill-enable-save-and-fill",
 +  "autofill-enable-amount-extraction",
 +  "iph-autofill-credit-card-benefit-feature",
 +  "autofill-enable-amount-extraction-testing",
 +  "disable-autofill-strike-system",
 +  "autofill-enable-buy-now-pay-later-for-klarna",
-+  "autofill-enable-downstream-card-awareness-iph",
 +  "autofill-enable-buy-now-pay-later-for-externally-linked",
-+  "autofill-manual-testing-data",
 +  "autofill-enable-buy-now-pay-later-updated-suggestion-second-line-string",
 +  "autofill-enable-ai-based-amount-extraction",
 +  "autofill-prefer-buy-now-pay-later-blocklists",
 +  "mark-all-credentials-as-leaked",
-+  "your-saved-info-settings-page-android",
 +  "field-classification-model-caching",
 +  "autofill-enable-offers-in-clank-keyboard-accessory",
-+  "autofill-enable-new-fop-display-android",
-+  "autofill-enable-touch-to-fill-reshow-for-bnpl",
-+  "autofill-touch-to-fill-show-manual-fill-for-vcn-fix",
 +  "autofill-upstream-enforce-strike-delay",
 +  "autofill-enable-travel-category-and-merchant-benefits-from-curinos",
 +  "autofill-enable-ewallet-new-account-linking",
@@ -574,8 +607,6 @@
 +  "autofill-enable-wallet-branding",
 +  "autofill-enable-pay-now-pay-later-tabs",
 +  "autofill-disable-bnpl-country-check-for-testing",
-+  "autofill-enable-new-amex-network-art",
-+  "autofill-ai-always-trigger-server-model",
 +  "autofill-ai-available-by-default",
 +  "autofill-ai-dedupe-entities",
 +  "autofill-ai-no-filling-icons-experiment",
@@ -590,13 +621,14 @@
 +  "autofill-ai-wallet-pass-branding-2026",
 +  "autofill-enable-omnibox-autofill",
 +  "autofill-enable-wallet-branding-v2",
++  "autofill-gmail-otp",
++  "autofill-enable-card-on-device-verification-enforcement",
 +  "autofill-enable-ai-card-recommendation",
 +  "autofill-enable-bnpl-affirm-internationalization",
 +  "autofill-enable-bnpl-klarna-internationalization",
 +  "autofill-enable-resurrecting-payments-users",
 +  "autofill-enable-separate-pix-preference-item",
 +  "enable-iframe-for-pix",
-+  "enable-pix-account-linking",
 +  "enable-pix-account-linking-native",
 +  "enable-pix-in-cct",
 +  "enable-pix-payments-in-landscape-mode",
@@ -605,50 +637,62 @@
 +  "show-ready-to-pay-debug-info",
 +  "autofill-enable-autofill-settings-enterprise-policy",
 +  "autofill-enable-wallet-reminder-notice",
++  "autofill-enable-wallet-reminder-notice-public-pass",
 +  "autofill-ai-always-show-private-ai-notice",
 +  "autofill-ignore-payments-churned-users-strikes-for-testing",
 +  "autofill-enable-wallet-direct-offers",
-+  "autofill-and-passwords-remove-sign-in-promo",
 +  "autofill-enable-expand-iban-regex-pattern",
 +  "autofill-enable-scan-card-option-when-no-cards-saved",
++  "autofill-enable-wallet-disclosure-notice-public-pass",
++  "autofill-enable-wallet-direct-offers-notification-bubble",
++  "autofill-enable-omnibox-gpay-button",
++  "autofill-enable-cardholder-name-fix-flow",
++  "autofill-show-gmail-otp-suggestions",
++  "autofill-enable-wallet-gmail-offers",
++  "autofill-disable-wallet-direct-offers-locale-country-check-for-testing",
++  "autofill-enable-oauth2-token-fix",
 +
 +  // Add new entries above this line and categorize them accordingly.
 +});
 +
-+const base::NoDestructor<std::vector<FeatureEntry>> kHeliumFeatureEntries([] {
-+  std::vector<FeatureEntry> filtered;
-+  for (const auto& entry : kFeatureEntries) {
-+    if (!kExcludedFlags.contains(entry.internal_name)) {
-+      filtered.push_back(entry);
++const std::vector<FeatureEntry>& GetHeliumFeatureEntries() {
++  static const base::NoDestructor<std::vector<FeatureEntry>> entries([] {
++    std::vector<FeatureEntry> filtered;
++    for (const auto& entry : kFeatureEntries) {
++      if (!kExcludedFlags.contains(entry.internal_name)) {
++        filtered.push_back(entry);
++      }
 +    }
-+  }
-+  return filtered;
-+}());
++    return filtered;
++  }());
++  return *entries;
++}
 +
  class FlagsStateSingleton : public flags_ui::FlagsState::Delegate {
   public:
    FlagsStateSingleton()
        : flags_state_(
 -            std::make_unique<flags_ui::FlagsState>(kFeatureEntries, this)) {}
-+            std::make_unique<flags_ui::FlagsState>(*kHeliumFeatureEntries, this)) {}
++            std::make_unique<flags_ui::FlagsState>(GetHeliumFeatureEntries(),
++                                                   this)) {}
    FlagsStateSingleton(const FlagsStateSingleton&) = delete;
    FlagsStateSingleton& operator=(const FlagsStateSingleton&) = delete;
    ~FlagsStateSingleton() override = default;
-@@ -13886,7 +14507,7 @@ class FlagsStateSingleton : public flags
+@@ -14509,7 +15174,7 @@ class FlagsStateSingleton : public flags
  
    void RestoreDefaultState() {
      flags_state_ =
 -        std::make_unique<flags_ui::FlagsState>(kFeatureEntries, this);
-+        std::make_unique<flags_ui::FlagsState>(*kHeliumFeatureEntries, this);
++        std::make_unique<flags_ui::FlagsState>(GetHeliumFeatureEntries(), this);
    }
  
   private:
-@@ -14220,7 +14841,7 @@ base::span<const FeatureEntry> GetFeatur
+@@ -14847,7 +15512,7 @@ base::span<const FeatureEntry> GetFeatur
        !entries_for_testing->empty()) {
      return *entries_for_testing;
    }
 -  return kFeatureEntries;
-+  return *kHeliumFeatureEntries;
++  return GetHeliumFeatureEntries();
  }
  
  }  // namespace testing

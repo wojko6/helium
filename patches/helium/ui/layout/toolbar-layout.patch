@@ -1,14 +1,14 @@
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -17,6 +17,7 @@
- #include "chrome/browser/ui/animation/browser_animation_controller.h"
+@@ -19,6 +19,7 @@
+ #include "chrome/browser/ui/animation/browser_animation_types.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
  #include "chrome/browser/ui/color/chrome_color_id.h"
 +#include "chrome/browser/ui/helium/helium_layout_state_controller.h"
  #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
  #include "chrome/browser/ui/layout_constants.h"
- #include "chrome/browser/ui/ui_features.h"
-@@ -57,6 +58,10 @@ namespace {
+ #include "chrome/browser/ui/tabs/organizer/organizer_panel_controller.h"
+@@ -69,6 +70,10 @@ namespace {
  // Minimum area next to caption buttons to use as a grab handle.
  constexpr int kVerticalTabsGrabHandleSize = 40;
  
@@ -19,8 +19,18 @@
  // Maximum portion of the window a "size-restricted" contents-height side panel
  // can take up. This is not the only limit on side panel size.
  constexpr float kMaxContentsHeightSidePanelFraction = 2.f / 3.f;
-@@ -569,6 +574,14 @@ BrowserViewTabbedLayoutImpl::GetTabStrip
-                                          : TabStripType::kNone;
+@@ -697,7 +702,8 @@ gfx::Size BrowserViewTabbedLayoutImpl::G
+     const BrowserLayoutParams& params) const {
+   gfx::Size toolbar_size = views().toolbar->GetMinimumSize();
+   const auto tab_strip_type = delegate().GetTabStripType();
+-  if (tab_strip_type == TabStripType::kVertical) {
++  if (tab_strip_type == TabStripType::kVertical ||
++      GetHeliumLayout() != HeliumLayoutType::kClassic) {
+     toolbar_size.Enlarge(GetExclusionWidth(params), 0);
+   }
+   const gfx::Size bookmark_bar_size =
+@@ -717,6 +723,14 @@ gfx::Size BrowserViewTabbedLayoutImpl::G
+   return gfx::Size(width, height);
  }
  
 +HeliumLayoutType BrowserViewTabbedLayoutImpl::GetHeliumLayout() const {
@@ -34,7 +44,7 @@
  BrowserViewTabbedLayoutImpl::VerticalTabStripCollapsedState
  BrowserViewTabbedLayoutImpl::GetVerticalTabStripCollapsedState() const {
    if (!views().vertical_tab_strip_region_view) {
-@@ -1286,15 +1299,20 @@ gfx::Rect BrowserViewTabbedLayoutImpl::C
+@@ -1461,15 +1475,20 @@ gfx::Rect BrowserViewTabbedLayoutImpl::C
                      layout_data_->tab_strip_type == TabStripType::kHorizontal);
    }
  
@@ -60,7 +70,7 @@
                            params.visual_client_area.width(),
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -57,6 +57,7 @@
+@@ -58,6 +58,7 @@
  #include "chrome/browser/ui/global_error/global_error_service.h"
  #include "chrome/browser/ui/global_error/global_error_service_factory.h"
  #include "chrome/browser/ui/global_media_controls/media_toolbar_button_controller.h"
@@ -68,7 +78,7 @@
  #include "chrome/browser/ui/intent_picker_tab_helper.h"
  #include "chrome/browser/ui/layout_constants.h"
  #include "chrome/browser/ui/omnibox/omnibox_view.h"
-@@ -182,6 +183,11 @@ DEFINE_UI_CLASS_PROPERTY_KEY(bool, kActi
+@@ -196,6 +197,11 @@ DEFINE_UI_CLASS_PROPERTY_KEY(ActionItemE
  
  namespace {
  
@@ -78,9 +88,9 @@
 +constexpr int kExtensionsFlexOrder = kToolbarFlexOrderOffset + 3;
 +
  // Gets the display mode for a given browser.
- ToolbarView::DisplayMode GetDisplayMode(Browser* browser) {
+ ToolbarView::DisplayMode GetDisplayMode(BrowserWindowInterface* browser) {
    // Checked in this order because even tabbed PWAs use the CUSTOM_TAB
-@@ -742,10 +748,15 @@ void ToolbarView::Init() {
+@@ -780,10 +786,17 @@ void ToolbarView::Init() {
  
    InitLayout();
  
@@ -92,11 +102,13 @@
                                                      home_, avatar_}) {
      if (button) {
        button->set_tag(GetViewCommandMap().at(button->GetID()));
-+      button->SetProperty(views::kFlexBehaviorKey, flex_preferred);
++      if (button == back_ || button == reload_) {
++        button->SetProperty(views::kFlexBehaviorKey, flex_preferred);
++      }
      }
    }
  
-@@ -1643,27 +1654,6 @@ views::View* ToolbarView::GetDefaultFocu
+@@ -1691,28 +1704,6 @@ views::View* ToolbarView::GetDefaultFocu
  void ToolbarView::InitLayout() {
    const int default_margin =
        GetLayoutConstant(LayoutConstant::kToolbarIconDefaultMargin);
@@ -118,13 +130,14 @@
 -  constexpr int kExtensionsFlexOrder = kOrderOffset + 3;
 -
 -  const views::FlexSpecification location_bar_flex_rule =
--      views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToMinimum,
+-      views::FlexSpecification(views::LayoutOrientation::kHorizontal,
+-                               views::MinimumFlexSizeRule::kScaleToMinimum,
 -                               views::MaximumFlexSizeRule::kUnbounded)
 -          .WithOrder(location_bar_flex_order);
  
    layout_manager_ =
        SetLayoutManager(std::make_unique<CenteredLocationBarLayout>(
-@@ -1676,13 +1666,7 @@ void ToolbarView::InitLayout() {
+@@ -1725,13 +1716,7 @@ void ToolbarView::InitLayout() {
        .SetCollapseMargins(true)
        .SetDefault(views::kMarginsKey, gfx::Insets::VH(0, default_margin));
  
@@ -139,7 +152,7 @@
  
    if (extensions_container_) {
      const views::FlexSpecification extensions_flex_rule =
-@@ -1760,7 +1744,7 @@ void ToolbarView::InitLayout() {
+@@ -1812,7 +1797,7 @@ void ToolbarView::InitLayout() {
            views::kFlexBehaviorKey,
            toolbar_webview_->GetFlexSpecification(
                toolbar_controller_->webui_toolbar_button_flex_order(),
@@ -148,8 +161,8 @@
      } else {
        // If `toolbar_controller_` is nullptr, then the WebUI toolbar is managing
        // all controls, so don't need to worry about integrating with
-@@ -1856,6 +1840,74 @@ void ToolbarView::LayoutCommon() {
-   // Cast button visibility is controlled externally.
+@@ -2011,6 +1996,37 @@ bool ToolbarView::ShouldAppMenuApplyFitt
+   return !IsTrailingContextualTasksButtonVisible();
  }
  
 +void ToolbarView::UpdateToolbarLayout() {
@@ -157,30 +170,14 @@
 +    return;
 +  }
 +
-+  const auto flex_preferred =
-+      views::FlexSpecification(views::MinimumFlexSizeRule::kPreferred,
-+                               views::MaximumFlexSizeRule::kPreferred);
 +  const int location_bar_margin =
 +      GetLayoutConstant(LayoutConstant::kLocationBarMargin);
-+  const auto min_location_bar_flex = views::MinimumFlexSizeRule::kPreferred;
-+  const views::FlexSpecification location_bar_flex_rule =
-+      views::FlexSpecification(min_location_bar_flex,
-+                               views::MaximumFlexSizeRule::kUnbounded)
-+          .WithOrder(kLocationBarFlexOrder);
-+
 +  const bool is_compact_layout = IsCompactLayout();
-+  const auto make_flex_rule = [&](auto* layout_manager, int order) {
-+    return is_compact_layout
-+               ? flex_preferred
-+               : views::FlexSpecification(layout_manager->GetDefaultFlexRule())
-+                     .WithOrder(order);
-+  };
-+
 +  if (location_bar_view_) {
-+    location_bar_view_->SetProperty(views::kFlexBehaviorKey,
-+                                    location_bar_flex_rule);
 +    if (is_compact_layout) {
-+      location_bar_view_->SetPreferredSize(gfx::Size(kPreferredCompactWidth, 0));
++      location_bar_view_->SetPreferredSize(gfx::Size(
++          kPreferredCompactWidth,
++          GetLayoutConstant(LayoutConstant::kLocationBarHeight)));
 +      location_bar_view_->SetProperty(
 +          views::kMarginsKey, gfx::Insets::TLBR(0, location_bar_margin, 0, 0));
 +    } else {
@@ -188,27 +185,6 @@
 +      location_bar_view_->SetProperty(views::kMarginsKey,
 +                                      gfx::Insets::VH(0, location_bar_margin));
 +    }
-+  } else {
-+    // If the location bar is part of a WebView, make that stretchable.
-+    toolbar_webview_->SetProperty(views::kFlexBehaviorKey,
-+                                  location_bar_flex_rule);
-+  }
-+
-+  // Pinned actions (including downloads) and extensions
-+  // should not shrink in compact layout.
-+  if (pinned_toolbar_actions_container_) {
-+    pinned_toolbar_actions_container_->SetProperty(
-+        views::kFlexBehaviorKey,
-+        make_flex_rule(
-+            pinned_toolbar_actions_container_->GetAnimatingLayoutManager(),
-+            kToolbarActionsFlexOrder));
-+  }
-+
-+  if (extensions_container_) {
-+    extensions_container_->SetProperty(
-+        views::kFlexBehaviorKey,
-+        make_flex_rule(extensions_container_->GetAnimatingLayoutManager(),
-+                       kExtensionsFlexOrder));
 +  }
 +
 +  InvalidateLayout();
@@ -225,7 +201,7 @@
      AppMenuIconController::TypeAndSeverity type_and_severity) {
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.h
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.h
-@@ -172,6 +172,9 @@ class ToolbarView : public views::Access
+@@ -178,6 +178,9 @@ class ToolbarView : public views::Access
    // Records user metrics based on hit test results within the toolbar view.
    void RecordHitTestMetrics(bool is_caption_area);
  
@@ -233,11 +209,11 @@
 +  void UpdateToolbarLayout();
 +
    // Accessors.
-   Browser* browser() const { return browser_; }
+   BrowserWindowInterface* browser() const { return browser_; }
    views::Button* GetChromeLabsButton() const;
-@@ -289,6 +292,9 @@ class ToolbarView : public views::Access
-   // Logic that must be done on initialization and then on layout.
-   void LayoutCommon();
+@@ -329,6 +332,9 @@ class ToolbarView : public views::Access
+   // the trailing edge of the toolbar.
+   bool IsTrailingContextualTasksButtonVisible() const;
  
 +  // Returns whether the Helium layout is Compact.
 +  bool IsCompactLayout() const;
@@ -253,13 +229,24 @@
  #include "chrome/browser/ui/animation/browser_animation_types.h"
 +#include "chrome/browser/ui/helium/helium_layout_state_controller.h"
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout.h"
+ #include "chrome/browser/ui/views/frame/layout/browser_view_layout_delegate.h"
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h"
- #include "chrome/browser/ui/views/frame/layout/browser_view_layout_params.h"
-@@ -82,6 +83,7 @@ class BrowserViewTabbedLayoutImpl : publ
+@@ -82,6 +83,8 @@ class BrowserViewTabbedLayoutImpl : publ
+   // area to prevent subpixel seams on fractional displays.
    int GetVerticalTabStripContentOverlap() const;
  
-   // Returns the type of tabstrip present.
 +  HeliumLayoutType GetHeliumLayout() const;
-   TabStripType GetTabStripType() const;
- 
++
    // Returns the current state of the vertical tabstrip.
+   VerticalTabStripCollapsedState GetVerticalTabStripCollapsedState() const;
+ 
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -3022,6 +3022,7 @@ source_set("browser_view_tabbed_layout_i
+     ":browser_view_layout_impl",
+     ":browser_view_layout_params",
+     "//chrome/browser/ui/animation",
++    "//chrome/browser/ui/helium:helium_layout_state_controller",
+     "//ui/gfx/geometry",
+     "//ui/views",
+   ]

@@ -1,6 +1,6 @@
 --- a/chrome/app/vector_icons/BUILD.gn
 +++ b/chrome/app/vector_icons/BUILD.gn
-@@ -69,6 +69,7 @@ aggregate_vector_icons("chrome_vector_ic
+@@ -68,6 +68,7 @@ aggregate_vector_icons("chrome_vector_ic
      "browser_tools_update_chrome_refresh_old.icon",
      "browser_tools_update_old.icon",
      "brush_filled.icon",
@@ -123,7 +123,7 @@
 +CLOSE
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -4939,6 +4939,20 @@ are declared in tools/grit/grit_args.gni
+@@ -4907,6 +4907,20 @@ are declared in tools/grit/grit_args.gni
        <message name="IDS_DEV_TOOLS_INFOBAR_LABEL" desc="Label displayed in an infobar when external debugger is attached to the browser.  The label does not disappear until the user dismisses it, even if the debugger is detached, and so should not imply that the debugger must still be debugging the browser, only that it was, and could still be.">
          "<ph name="CLIENT_NAME">$1<ex>Extension Foo</ex></ph>" started debugging this browser
        </message>
@@ -146,18 +146,24 @@
        <message name="IDS_DEV_TOOLS_CONFIRM_ADD_FILE_SYSTEM_MESSAGE" desc="Message displayed in DevTools infobar when user attempts to add file system to DevTools.">
 --- a/chrome/browser/extensions/api/debugger/BUILD.gn
 +++ b/chrome/browser/extensions/api/debugger/BUILD.gn
-@@ -57,4 +57,27 @@ source_set("debugger") {
-     "//ui/gfx",
+@@ -48,6 +48,13 @@ source_set("debugger") {
      "//url",
    ]
-+
+ 
 +  if (!is_android) {
 +    deps += [
 +      ":warning_status",
 +      "//chrome/browser/ui:ui_features",
 +    ]
 +  }
-+}
++
+   if (is_android) {
+     sources += [
+       "extension_dev_tools_message_delegate.cc",
+@@ -64,3 +71,19 @@ source_set("debugger") {
+     ]
+   }
+ }
 +
 +if (!is_android) {
 +  source_set("warning_status") {
@@ -173,7 +179,7 @@
 +
 +    deps = [ "//chrome/browser/profiles:profile" ]
 +  }
- }
++}
 --- /dev/null
 +++ b/chrome/browser/extensions/api/debugger/extension_debugger_warning_status.cc
 @@ -0,0 +1,140 @@
@@ -387,18 +393,21 @@
 +#endif  // CHROME_BROWSER_EXTENSIONS_API_DEBUGGER_EXTENSION_DEBUGGER_WARNING_STATUS_H_
 --- a/chrome/browser/extensions/api/debugger/debugger_api.cc
 +++ b/chrome/browser/extensions/api/debugger/debugger_api.cc
-@@ -61,7 +61,10 @@
- #if BUILDFLAG(IS_ANDROID)
+@@ -72,10 +72,13 @@
  #include "chrome/browser/extensions/api/debugger/extension_dev_tools_message_delegate.h"
  #else
+ #include "chrome/browser/browser_process.h"
 +#include "chrome/browser/extensions/api/debugger/extension_debugger_warning_status.h"
  #include "chrome/browser/extensions/api/debugger/extension_dev_tools_infobar_delegate.h"
+ #include "chrome/browser/infobars/browser_infobar_manager.h"
+ #include "chrome/browser/infobars/infobar_features.h"
+ #include "chrome/browser/infobars/infobar_spec.h"
 +#include "chrome/browser/ui/browser_window.h"
 +#include "chrome/browser/ui/ui_features.h"
- #endif
- 
- #if BUILDFLAG(ENABLE_EXTENSIONS)
-@@ -587,7 +590,25 @@ bool ExtensionDevToolsClientHost::Attach
+ #include "chrome/grit/generated_resources.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/strings/grit/ui_strings.h"
+@@ -724,7 +727,25 @@ bool ExtensionDevToolsClientHost::Attach
  #if BUILDFLAG(IS_ANDROID)
      CreateWarningMessage();
  #else
@@ -427,18 +436,18 @@
  
 --- a/chrome/browser/ui/views/location_bar/BUILD.gn
 +++ b/chrome/browser/ui/views/location_bar/BUILD.gn
-@@ -85,6 +85,8 @@ source_set("impl") {
+@@ -87,6 +87,8 @@ source_set("impl") {
      sources += [
        "content_setting_image_view.cc",
        "custom_tab_bar_view.cc",
 +      "extension_debugger_warning_view.cc",
 +      "extension_debugger_warning_view.h",
        "lens_overlay_homework_page_action_controller.cc",
-       "location_bar_actions.cc",
        "location_bar_bubble_delegate_view.cc",
+       "location_bar_layout.cc",
 @@ -114,6 +116,7 @@ source_set("impl") {
-       "//chrome/browser/autocomplete:aim_eligibility_service",
        "//chrome/browser/contextual_search",
+       "//chrome/browser/contextual_tasks:ui",
        "//chrome/browser/extensions",
 +      "//chrome/browser/extensions/api/debugger:warning_status",
        "//chrome/browser/extensions/api/omnibox",
@@ -767,7 +776,7 @@
 +#endif  // CHROME_BROWSER_UI_VIEWS_LOCATION_BAR_EXTENSION_DEBUGGER_WARNING_VIEW_H_
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -70,6 +70,10 @@ class Profile;
+@@ -68,6 +68,10 @@ class Profile;
  class SelectedKeywordView;
  class PrefChangeRegistrar;
  
@@ -778,7 +787,7 @@
  namespace page_actions {
  class PageActionContainerView;
  class PageActionController;
-@@ -553,6 +557,8 @@ class LocationBarView
+@@ -575,6 +579,8 @@ class LocationBarView
    // An icon to the left of the edit field: the HTTPS lock, blank page icon,
    // search icon, EV HTTPS bubble, etc.
    raw_ptr<LocationIconView> location_icon_view_ = nullptr;
@@ -789,15 +798,15 @@
    // we shouldn't change the text or selection inside the OmniboxView itself,
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -62,6 +62,7 @@
+@@ -63,6 +63,7 @@
  #include "chrome/browser/ui/views/chrome_typography.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/location_bar/content_setting_image_view.h"
 +#include "chrome/browser/ui/views/location_bar/extension_debugger_warning_view.h"
- #include "chrome/browser/ui/views/location_bar/location_bar_actions.h"
  #include "chrome/browser/ui/views/location_bar/location_bar_layout.h"
  #include "chrome/browser/ui/views/location_bar/location_bar_util.h"
-@@ -503,6 +504,12 @@ void LocationBarView::Init() {
+ #include "chrome/browser/ui/views/location_bar/location_icon_state_helper.h"
+@@ -542,6 +543,12 @@ void LocationBarView::Init() {
    ai_mode_hint_label->SetVisible(false);
    ai_mode_hint_label_ = AddChildView(std::move(ai_mode_hint_label));
  
@@ -810,7 +819,7 @@
    // Initialize the location entry. We do this to avoid a black flash which is
    // visible when the location entry has just been initialized.
    Update(nullptr);
-@@ -822,6 +829,17 @@ void LocationBarView::Layout(PassKey) {
+@@ -879,12 +886,23 @@ void LocationBarView::Layout(PassKey) {
    // The largest fraction of the omnibox that can be taken by the EV or search
    // label/chip.
    const double kLeadingDecorationMaxFraction = 0.5;
@@ -827,23 +836,15 @@
 +
  
    const bool show_overriding_permission_chip =
-       base::FeatureList::IsEnabled(
-@@ -834,12 +852,12 @@ void LocationBarView::Layout(PassKey) {
-     if (base::FeatureList::IsEnabled(
-             content_settings::features::kLeftHandSideActivityIndicators)) {
-       leading_decorations.AddDecoration(vertical_padding, location_height,
--                                        false, 0, /*intra_item_padding=*/0,
-+                                        false, 0, leading_intra_padding,
-                                         icon_left, permission_dashboard_view_);
-     } else {
-       CHECK(chip_view_);
-       leading_decorations.AddDecoration(vertical_padding, location_height,
--                                        false, 0, /*intra_item_padding=*/0,
-+                                        false, 0, leading_intra_padding,
-                                         icon_left, chip_view_);
-     }
+       permission_dashboard_view_->GetVisible() && !ShouldShowKeywordBubble();
+   if (show_overriding_permission_chip) {
+     leading_decorations.AddDecoration(vertical_padding, location_height, false,
+-                                      0, /*intra_item_padding=*/0, icon_left,
++                                      0, leading_intra_padding, icon_left,
+                                       permission_dashboard_view_);
    }
-@@ -848,18 +866,18 @@ void LocationBarView::Layout(PassKey) {
+ 
+@@ -892,18 +910,18 @@ void LocationBarView::Layout(PassKey) {
      location_icon_view_->SetVisible(false);
      leading_decorations.AddDecoration(
          vertical_padding, location_height, false, kLeadingDecorationMaxFraction,
@@ -865,7 +866,7 @@
                                        location_icon_view_);
    } else {
      location_icon_view_->SetVisible(false);
-@@ -1313,17 +1331,23 @@ int LocationBarView::GetAvailableDecorat
+@@ -1393,17 +1411,23 @@ int LocationBarView::GetAvailableDecorat
  }
  
  int LocationBarView::GetMinimumLeadingWidth() const {

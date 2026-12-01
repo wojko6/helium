@@ -1,26 +1,29 @@
 --- a/chrome/browser/resources/history/app.html.ts
 +++ b/chrome/browser/resources/history/app.html.ts
-@@ -140,14 +140,15 @@ export function getHtml(this: HistoryApp
-             </cr-page-selector>
-           </div>
-         </div>
--        ${this.syncedTabsSelected_() ? html`
-           <div id="syncedDevicesScroll" class="cr-scrollable" path="syncedTabs">
-             <div class="cr-scrollable-top-shadow"></div>
-+            ${this.syncedTabsSelected_() ? html`
-             <history-synced-device-manager id="synced-devices"
-                 .sessionList="${this.sessionList_}"
-                 .searchTerm="${this.queryState_.searchTerm}">
-             </history-synced-device-manager>
--          </div>` : ''}
-+            ` : ''}
-+          </div>
-       </cr-page-selector>
+@@ -155,15 +155,15 @@ export function getHtml(this: HistoryApp
+         </cr-page-selector>
+       </div>
      </div>
+-    ${this.syncedTabsSelected_() ? html`
+-      <div id="syncedDevicesScroll" class="cr-scrollable" path="syncedTabs">
+-        <div class="cr-scrollable-top-shadow"></div>
++    <div id="syncedDevicesScroll" class="cr-scrollable" path="syncedTabs">
++      <div class="cr-scrollable-top-shadow"></div>
++      ${this.syncedTabsSelected_() ? html`
+         <history-synced-device-manager id="synced-devices"
+             .sessionList="${this.sessionList_}"
+             .searchTerm="${this.queryState_.searchTerm}">
+         </history-synced-device-manager>
+-      </div>
+-    ` : ''}
++      ` : ''}
++    </div>
+   </cr-page-selector>
+ </div>
  
 --- a/chrome/browser/resources/history/app.ts
 +++ b/chrome/browser/resources/history/app.ts
-@@ -763,7 +763,6 @@ export class HistoryAppElement extends H
+@@ -815,7 +815,6 @@ export class HistoryAppElement extends H
          break;
        case Page.SYNCED_TABS:
          histogramValue =
@@ -28,7 +31,7 @@
                  this.identityState_.tabsSync === SyncState.TURNED_ON ?
              HistoryPageViewHistogram.SYNCED_TABS :
              HistoryPageViewHistogram.SIGNIN_PROMO;
-@@ -811,8 +810,7 @@ export class HistoryAppElement extends H
+@@ -863,8 +862,7 @@ export class HistoryAppElement extends H
    protected shouldShowHistoryPageHistorySyncPromo_(): boolean {
      return this.unoPhase2FollowUpEnabled_ && this.shouldShowHistorySyncPromo_ &&
          this.identityState_.historySync !== SyncState.DISABLED &&
@@ -40,7 +43,7 @@
    private handleShouldShowHistoryPageHistorySyncPromoChanged_(
 --- a/chrome/browser/resources/history/synced_device_manager.ts
 +++ b/chrome/browser/resources/history/synced_device_manager.ts
-@@ -335,8 +335,7 @@ export class HistorySyncedDeviceManagerE
+@@ -338,8 +338,7 @@ export class HistorySyncedDeviceManagerE
    protected shouldShowHistorySyncOptIn_(): boolean {
      return this.replaceSyncPromosWithSignInPromos_ &&
          !this.isTabsSyncDisabled_() &&
@@ -50,7 +53,7 @@
    }
  
    protected isTabsSyncTurnedOn_(): boolean {
-@@ -355,8 +354,7 @@ export class HistorySyncedDeviceManagerE
+@@ -358,8 +357,7 @@ export class HistorySyncedDeviceManagerE
        return true;
      }
  
@@ -60,7 +63,7 @@
    }
  
    /**
-@@ -365,7 +363,8 @@ export class HistorySyncedDeviceManagerE
+@@ -368,7 +366,8 @@ export class HistorySyncedDeviceManagerE
     */
    protected showSignInGuide_(): boolean {
      const show = this.isSignInState_(HistorySignInState.SIGNED_OUT) &&
@@ -70,7 +73,7 @@
      if (show) {
        BrowserProxyImpl.getInstance().recordAction(
            'Signin_Impression_FromRecentTabs');
-@@ -435,10 +434,12 @@ export class HistorySyncedDeviceManagerE
+@@ -438,10 +437,12 @@ export class HistorySyncedDeviceManagerE
      this.fire('history-view-changed');
  
      if (this.replaceSyncPromosWithSignInPromos_) {

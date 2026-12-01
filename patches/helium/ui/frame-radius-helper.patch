@@ -54,22 +54,27 @@
 +  }
 +  return 12;
 +}
---- a/chrome/browser/ui/BUILD.gn
-+++ b/chrome/browser/ui/BUILD.gn
-@@ -2380,6 +2380,7 @@ static_library("ui") {
-       "views/frame/immersive_mode_controller_mac.mm",
-       "views/frame/immersive_mode_overlay_views_mac.h",
-       "views/frame/immersive_mode_overlay_views_mac.mm",
-+      "views/helium/frame_corner_radius_mac.mm",
-     ]
- 
-     deps += [
-@@ -2764,6 +2765,8 @@ static_library("ui") {
-       "views/frame/web_contents_close_handler_delegate.h",
-       "views/global_error_bubble_view.cc",
-       "views/global_error_bubble_view.h",
-+      "views/helium/frame_corner_radius.cc",
-+      "views/helium/frame_corner_radius.h",
-       "views/idle_bubble.cc",
-       "views/incognito_clear_browsing_data_dialog.cc",
-       "views/incognito_clear_browsing_data_dialog.h",
+--- /dev/null
++++ b/chrome/browser/ui/views/helium/BUILD.gn
+@@ -0,0 +1,21 @@
++# Copyright 2026 The Helium Authors
++# You can use, redistribute, and/or modify this source code under
++# the terms of the GPL-3.0 license that can be found in the LICENSE file.
++
++assert(!is_android)
++
++source_set("frame_corner_radius") {
++  sources = [
++    "frame_corner_radius.cc",
++    "frame_corner_radius.h",
++  ]
++
++  deps = [
++    "//build:buildflag_header_h",
++    "//chrome/browser/ui:layout_constants",
++  ]
++
++  if (is_mac) {
++    sources += [ "frame_corner_radius_mac.mm" ]
++  }
++}
