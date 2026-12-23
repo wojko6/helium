@@ -1104,7 +1104,7 @@
   {
     "name": "IDS_SETTINGS_NOISE_TOGGLE_DESCRIPTION",
     "source": "Make it harder for sites to fingerprint your browser and device",
-    "message": "Utrudnij witrynom tworzenie odcisku palca Twojej przeglądarki i urządzenia"
+    "message": "Utrudnij witrynom tworzenie cyfrowego odcisku Twojej przeglądarki i urządzenia"
   },
   {
     "name": "IDS_SETTINGS_NOISE_DESCRIPTION",
@@ -1114,7 +1114,7 @@
   {
     "name": "IDS_SETTINGS_NOISE_DISCLAIMER",
     "source": "Fingerprinting cannot be fully prevented, but Helium's analysis defenses make it harder to recover the original fingerprint.",
-    "message": "Fingerprintingu nie da się całkowicie uniemożliwić, ale mechanizmy obronne Helium utrudniają odtworzenie oryginalnego odcisku palca."
+    "message": "Fingerprintingu nie da się całkowicie uniemożliwić, ale mechanizmy obronne Helium utrudniają odtworzenie oryginalnego cyfrowego odcisku."
   },
   {
     "name": "IDS_SETTINGS_NOISE_CUSTOM_DESCRIPTION",
